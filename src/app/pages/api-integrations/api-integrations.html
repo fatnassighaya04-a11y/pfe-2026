@@ -1,0 +1,121 @@
+<div class="container-fluid py-4">
+  <h2 class="mb-4">API REST & Intégrations</h2>
+
+  <!-- Clés API -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Clés d'API</h5>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Clé de production</label>
+          <div class="input-group">
+            <input type="text" class="form-control" [value]="apiKeys.production" readonly>
+            <button class="btn btn-outline-secondary" (click)="copyKey(apiKeys.production)">Copier</button>
+            <button class="btn btn-outline-warning" (click)="regenerateKey('production')">Régénérer</button>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Clé de test</label>
+          <div class="input-group">
+            <input type="text" class="form-control" [value]="apiKeys.test" readonly>
+            <button class="btn btn-outline-secondary" (click)="copyKey(apiKeys.test)">Copier</button>
+            <button class="btn btn-outline-warning" (click)="regenerateKey('test')">Régénérer</button>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted small">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" class="me-1">
+          <circle cx="8" cy="8" r="6.5"/>
+          <path d="M8 4v4l2 2" stroke-linecap="round"/>
+        </svg>
+        Authentication OAuth 2.0 - Expiration: 90 jours
+      </p>
+    </div>
+  </div>
+
+  <!-- Endpoints disponibles -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Endpoints disponibles</h5>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Méthode</th>
+            <th>Endpoint</th>
+            <th>Description</th>
+            <th>Auth</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ep of endpoints">
+            <td><span class="badge" [ngClass]="{
+              'bg-success': ep.method === 'POST',
+              'bg-primary': ep.method === 'GET',
+              'bg-warning': ep.method === 'PUT',
+              'bg-danger': ep.method === 'DELETE'
+            }">{{ ep.method }}</span></td>
+            <td><code>{{ ep.endpoint }}</code></td>
+            <td>{{ ep.description }}</td>
+            <td>{{ ep.auth }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Connecteurs ERP et Statistiques -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Connecteurs ERP actifs</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let conn of connectors" class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ conn.name }}</strong>
+                <div class="small text-muted">{{ conn.features }}</div>
+              </div>
+              <div>
+                <span class="badge" [ngClass]="conn.status === 'Actif' ? 'bg-success' : 'bg-secondary'">{{ conn.status }}</span>
+                <span class="ms-2" *ngIf="conn.connected">✅ Connecté</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Statistiques API (ce mois)</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-6">
+              <div class="display-6">{{ apiStats.totalCalls | number }}</div>
+              <div class="text-muted">Appels totaux</div>
+            </div>
+            <div class="col-6">
+              <div class="display-6">{{ apiStats.avgLatency }}ms</div>
+              <div class="text-muted">Latence moy.</div>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-6">
+              <div class="fw-bold text-warning">{{ apiStats.errors4xx }} <span class="text-muted small">(4xx)</span></div>
+            </div>
+            <div class="col-6">
+              <div class="fw-bold text-danger">{{ apiStats.errors5xx }} <span class="text-muted small">(5xx)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

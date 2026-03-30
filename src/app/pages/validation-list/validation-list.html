@@ -1,0 +1,52 @@
+<div class="container-fluid py-4">
+  <h2 class="mb-4">Documents à valider</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Document</th>
+          <th>Type</th>
+          <th>Date d'upload</th>
+          <th>Statut</th>
+          <th>Confiance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of documents">
+          <td>
+            <div>{{ doc.nom }}</div>
+            <small class="text-muted">ID: {{ doc.id }}</small>
+          </td>
+          <td>{{ doc.type }}</td>
+          <td>{{ doc.dateUpload | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-warning text-dark': doc.statut === 'En attente',
+              'bg-danger': doc.statut === 'Erreur'
+            }">
+              {{ doc.statut }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex align-items-center">
+              <span class="me-2">{{ doc.confiance }}%</span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div
+                  class="progress-bar"
+                  [class.bg-warning]="doc.confiance < 90"
+                  [style.width]="doc.confiance + '%'"
+                ></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <a [routerLink]="['/validation', doc.id]" class="btn btn-sm btn-primary">
+              Valider
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

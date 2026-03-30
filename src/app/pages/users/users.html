@@ -1,0 +1,254 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des utilisateurs</h2>
+    <div class="d-flex gap-2">
+      <!-- Barre de recherche intégrée à droite -->
+      <div class="search-wrapper">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="search-icon">
+          <circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 12L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="text"
+          class="form-control search-input"
+          placeholder="Rechercher un utilisateur..."
+          [(ngModel)]="searchTerm"
+          (input)="filterUsers()"
+        />
+      </div>
+      
+      <!-- Bouton d'ajout - visible seulement pour admin -->
+      <button class="btn btn-primary" *ngIf="isAdmin" (click)="openAddUserModal()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="me-1">
+          <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Ajouter un utilisateur
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques des rôles -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card stat-card" [class.admin-card]="selectedRole === 'Admin'" (click)="filterByRole('Admin')">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">Administrateur</h5>
+              <p class="card-text text-muted">Accès complet</p>
+            </div>
+            <span class="badge bg-danger fs-4">{{ getRoleCount('Admin') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" [class.gestionnaire-card]="selectedRole === 'Gestionnaire'" (click)="filterByRole('Gestionnaire')">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">Gestionnaire</h5>
+              <p class="card-text text-muted">Gère les documents</p>
+            </div>
+            <span class="badge bg-warning text-dark fs-4">{{ getRoleCount('Gestionnaire') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" [class.operateur-card]="selectedRole === 'Opérateur'" (click)="filterByRole('Opérateur')">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">Opérateur</h5>
+              <p class="card-text text-muted">Traitement des documents</p>
+            </div>
+            <span class="badge bg-info fs-4">{{ getRoleCount('Opérateur') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card" [class.lecteur-card]="selectedRole === 'Lecteur'" (click)="filterByRole('Lecteur')">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">Lecteur</h5>
+              <p class="card-text text-muted">Consultation uniquement</p>
+            </div>
+            <span class="badge bg-secondary fs-4">{{ getRoleCount('Lecteur') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateur de filtre actif -->
+  <div class="d-flex justify-content-between align-items-center mb-3" *ngIf="selectedRole || searchTerm">
+    <div class="filter-indicator">
+      <span *ngIf="selectedRole" class="badge bg-light text-dark me-2">
+        Rôle: {{ selectedRole }} 
+        <button class="btn-close btn-close-sm ms-2" (click)="clearRoleFilter()"></button>
+      </span>
+      <span *ngIf="searchTerm" class="badge bg-light text-dark">
+        Recherche: "{{ searchTerm }}"
+        <button class="btn-close btn-close-sm ms-2" (click)="clearSearch()"></button>
+      </span>
+    </div>
+    <button class="btn btn-link btn-sm" *ngIf="selectedRole || searchTerm" (click)="clearAllFilters()">
+      Effacer tous les filtres
+    </button>
+  </div>
+
+  <!-- Tableau des utilisateurs -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Utilisateur</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Dernière connexion</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers">
+          <td>
+            <div class="d-flex align-items-center">
+              <div class="user-avatar" [ngClass]="{
+                'bg-danger': user.role === 'Admin',
+                'bg-warning': user.role === 'Gestionnaire',
+                'bg-info': user.role === 'Opérateur',
+                'bg-secondary': user.role === 'Lecteur'
+              }">
+                {{ user.initials }}
+              </div>
+              <div>
+                <div class="fw-semibold">{{ user.nom }}</div>
+                <small class="text-muted">UID: {{ user.uid }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-danger': user.role === 'Admin',
+              'bg-warning text-dark': user.role === 'Gestionnaire',
+              'bg-info': user.role === 'Opérateur',
+              'bg-secondary': user.role === 'Lecteur'
+            }">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>{{ user.derniereConnexion | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-success': user.statut === 'Actif',
+              'bg-danger': user.statut === 'Inactif'
+            }">
+              {{ user.statut }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <!-- Actions selon le rôle de l'utilisateur connecté (admin seulement) -->
+              <ng-container *ngIf="isAdmin">
+                <button class="btn btn-sm btn-outline-primary" (click)="editUser(user)" title="Éditer">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M11.5 2.5L13.5 4.5M3 13L11.5 4.5L13.5 6.5L5 15H3V13Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                
+                <!-- Bouton Supprimer pour tous sauf Admin -->
+                <button *ngIf="user.role !== 'Admin'" class="btn btn-sm btn-outline-danger" (click)="deleteUser(user)" title="Supprimer">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 5H13M5 5V13H11V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 2H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                
+                <!-- Bouton Activer/Désactiver pour tous sauf Admin -->
+                <button *ngIf="user.role !== 'Admin'" class="btn btn-sm" 
+                        [ngClass]="user.statut === 'Actif' ? 'btn-outline-warning' : 'btn-outline-success'"
+                        (click)="toggleUserStatus(user)"
+                        [title]="user.statut === 'Actif' ? 'Désactiver' : 'Activer'">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M5 8L7 10L11 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" *ngIf="user.statut === 'Actif'"/>
+                    <path d="M6 10L10 6M10 10L6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" *ngIf="user.statut === 'Inactif'"/>
+                  </svg>
+                </button>
+              </ng-container>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Message si aucun utilisateur trouvé -->
+  <div class="text-center py-5" *ngIf="filteredUsers.length === 0">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="1.5">
+      <circle cx="12" cy="8" r="4" stroke="currentColor"/>
+      <path d="M5 20v-2a7 7 0 0 1 14 0v2" stroke="currentColor" stroke-linecap="round"/>
+    </svg>
+    <p class="text-muted mt-3">Aucun utilisateur trouvé</p>
+    <button class="btn btn-primary btn-sm" *ngIf="isAdmin" (click)="openAddUserModal()">
+      Ajouter un utilisateur
+    </button>
+  </div>
+</div>
+
+<!-- Modal d'ajout d'utilisateur -->
+<div class="modal fade show" [class.show]="showAddModal" [style.display]="showAddModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="me-2">
+            <circle cx="10" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3 17v-1a4 4 0 0 1 8 0v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M13 5L17 9M17 5L13 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Ajouter un utilisateur
+        </h5>
+        <button type="button" class="btn-close" (click)="closeAddUserModal()"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom complet</label>
+            <input type="text" class="form-control" [(ngModel)]="newUser.nom" name="nom" placeholder="Ex: Jean Dupont">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" [(ngModel)]="newUser.email" name="email" placeholder="exemple@email.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Rôle</label>
+            <select class="form-select" [(ngModel)]="newUser.role" name="role">
+              <option value="Gestionnaire">Gestionnaire</option>
+              <option value="Opérateur">Opérateur</option>
+              <option value="Lecteur">Lecteur</option>
+            </select>
+            <small class="text-muted">Les comptes Admin ne peuvent être créés que par un autre Admin</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeAddUserModal()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="addUser()" [disabled]="!isFormValid()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="me-1">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay pour le modal -->
+<div class="modal-backdrop fade show" *ngIf="showAddModal" (click)="closeAddUserModal()"></div>

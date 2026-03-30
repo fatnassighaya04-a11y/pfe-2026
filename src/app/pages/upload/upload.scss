@@ -1,0 +1,27 @@
+.drop-zone {
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  background-color: #f8fafc;
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &.dragover {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+  }
+
+  svg {
+    color: #6c757d;
+  }
+}
+
+.file-item {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}

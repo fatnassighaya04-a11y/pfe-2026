@@ -1,0 +1,112 @@
+<div class="container-fluid py-4">
+  <h2 class="mb-4">Paramètres</h2>
+
+  <form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
+    <!-- Profil de l'organisation -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Profil de l'organisation</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nom de l'organisation</label>
+            <input type="text" class="form-control" [(ngModel)]="settings.organisationName" name="orgName" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email de contact</label>
+            <input type="email" class="form-control" [(ngModel)]="settings.contactEmail" name="contactEmail" required email>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" class="form-control" [(ngModel)]="settings.phone" name="phone">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Pays</label>
+            <select class="form-select" [(ngModel)]="settings.country" name="country">
+              <option value="Tunisie">Tunisie</option>
+              <option value="France">France</option>
+              <option value="Maroc">Maroc</option>
+              <option value="Algérie">Algérie</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paramètres d'extraction IA -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Paramètres d'extraction IA</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Seuil de validation automatique</label>
+            <div class="input-group">
+              <input type="number" class="form-control" [(ngModel)]="settings.autoValidationThreshold" name="threshold" min="0" max="100">
+              <span class="input-group-text">%</span>
+            </div>
+            <small class="text-muted">Score minimum pour valider sans intervention</small>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Langue par défaut</label>
+            <select class="form-select" [(ngModel)]="settings.defaultLanguage" name="language">
+              <option value="Français">Français</option>
+              <option value="Anglais">Anglais</option>
+              <option value="Arabe">Arabe</option>
+            </select>
+            <small class="text-muted">Pour l'OCR et l'extraction</small>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="emailNotifications" [(ngModel)]="settings.emailNotifications" name="emailNotifications">
+              <label class="form-check-label" for="emailNotifications">Notifications email</label>
+              <small class="d-block text-muted">Alertes sur les documents en erreur</small>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="continuousLearning" [(ngModel)]="settings.continuousLearning" name="continuousLearning">
+              <label class="form-check-label" for="continuousLearning">Mode apprentissage continu</label>
+              <small class="d-block text-muted">Améliorer le modèle avec les corrections</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sécurité & Authentification -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Sécurité & Authentification</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="twoFactorAuth" [(ngModel)]="settings.twoFactorAuth" name="twoFactorAuth">
+              <label class="form-check-label" for="twoFactorAuth">Authentification à deux facteurs</label>
+              <small class="d-block text-muted">TOTP / SMS</small>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Durée de session</label>
+            <div class="input-group">
+              <input type="number" class="form-control" [(ngModel)]="settings.sessionDuration" name="sessionDuration" min="1">
+              <span class="input-group-text">heures</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-secondary" (click)="resetForm()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!settingsForm.form.valid">Enregistrer les modifications</button>
+    </div>
+  </form>
+</div>

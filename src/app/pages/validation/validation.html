@@ -1,0 +1,77 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Résultat d'extraction</h2>
+    <div>
+      <span class="badge bg-primary me-2">ID: {{ document.id }}</span>
+      <span class="text-muted">{{ document.nom }}</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Colonne gauche : Aperçu du document -->
+    <div class="col-md-5 mb-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0">Aperçu du document</h5>
+        </div>
+        <div class="card-body text-center">
+          <!-- Simuler un aperçu : on peut mettre une image ou un cadre -->
+          <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+            <i class="bi bi-file-pdf fs-1"></i>
+            <p class="mt-2">Aperçu non disponible (simulation)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne droite : Champs extraits -->
+    <div class="col-md-7 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Champs extraits</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6" *ngFor="let champ of document.champs">
+              <div class="mb-2">
+                <strong>{{ champ.label }} :</strong> {{ champ.valeur }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historique de traitement -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Historique de traitement</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li *ngFor="let event of document.historique" class="mb-2">
+              <span class="text-muted me-2">{{ event.time }}</span>
+              {{ event.action }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <div class="d-flex gap-2">
+          <button class="btn btn-success" (click)="approuver()">Approuver</button>
+          <button class="btn btn-outline-primary" (click)="exporterJSON()">Exporter JSON</button>
+          <button class="btn btn-outline-secondary" (click)="exporterCSV()">Exporter CSV</button>
+        </div>
+        <div class="d-flex align-items-center">
+          <span class="me-2">Confiance :</span>
+          <div class="progress" style="width: 100px; height: 20px;">
+            <div class="progress-bar bg-success" [style.width]="document.confiance + '%'">
+              {{ document.confiance }}%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
